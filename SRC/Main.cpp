@@ -229,6 +229,7 @@ bool compararSalidas(const char* fGen, const char* fEsp, int& lineaFallo){
     char Generar[Longitud_m_xima_de_l_nea], Esperado[Longitud_m_xima_de_l_nea];
     for(lineaFallo = 0; Entrada[0].getline(Generar, Longitud_m_xima_de_l_nea); lineaFallo++){
         Entrada[1].getline(Esperado, Longitud_m_xima_de_l_nea);
+        //Se usa stringstream para ignorar saltos de línea y espacios extra.
         vector<stringstream> Conversor(2);
         while(Conversor[0]<<Generar);
         while(Conversor[1]<<Esperado);
@@ -242,7 +243,7 @@ bool compararSalidas(const char* fGen, const char* fEsp, int& lineaFallo){
 }
 //======== MOSTRAR ========
 void mostrarProblemas(const vector<Problema>& p){
-    cout<<"C_digo. "<<setw(35)<<"T_tulo."<<" "<<setw(11)<<"Dificultad."<<" "<<setw(8)<<"Puntaje.";
+    cout<<"C_digo. "<<setw(35)<<"T_tulo."<<" "<<setw(11)<<"Dificultad."<<" "<<setw(8)<<"Puntaje."<<"\n";
     for(auto Mostrable: p) cout<<setw(7)<<Mostrable.codigo<<" "<<setw(35)<<Mostrable.titulo<<" "<<setw(11)<<((Mostrable.nivel == 1) ? "B_sico" : ((Mostrable.nivel == 2) ? "Intermedio" : "Avanzado"))<<" "<<setw(8)<<Mostrable.puntos<<"\n";
 }
 void mostrarDetalleProblema(const Problema& prob){
@@ -258,8 +259,11 @@ void mostrarEstudiantes(const vector<Estudiante>& e){
     cout<<"C_digo. Nombre.";
     for(auto Mostrable: e) cout<<setw(7)<<Mostrable.codUniv<<" "<<Mostrable.nombre<<"\n";
 }
-void mostrarHistorialEst(const vector<Estudiante>& e, const vector<Problema>& p, const vector<Envio>& v){
-
+void mostrarHistorialEst(const vector<Estudiante>& e, const vector<Problema>& p, const vector<Envio>& v, int codUniv){
+    int _ndice = buscarEstudiante(e, codUniv);
+    cout<<"Historial de env_os del estudiante "<<e[_ndice].nombre<<".\n";
+    cout<<"C_digo de env_o. "<<setw(12)<<"Fecha."<<" "<<setw(20)<<"C_digo de problema."<<" "<<setw(21)<<"Veredicto."<<"\n";
+    for(auto Verificable: v) if(Verificable.codUniv == codUniv) cout<<setw(17)<<Verificable.idEnvio<<" "<<setw(12)<<(((int)(to_string(Verificable.dia).size()) == 1) ? ("0" + to_string(Verificable.dia)) : to_string(Verificable.dia)) + "/" + (((int)(to_string(Verificable.dia).size()) == 1) ? ("0" + to_string(Verificable.mes)) : to_string(Verificable.mes)) + "/" + to_string(Verificable.anio)<<" "<<setw(20)<<Verificable.codigoProblema<<" "<<setw(21)<<((Verificable.veredicto == 1) ? "Aceptado" : ((Verificable.veredicto == 2) ? "Respuesta incorrecta" : "Error de compilaci_n"))<<"\n";
 }
 void mostrarRanking(const vector<Estudiante>& eOrd, const vector<int>& pts, const vector<int>& totEnv){
     cout<<"Tabla de posiciones.\n";
