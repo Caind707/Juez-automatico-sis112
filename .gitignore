@@ -45,3 +45,15 @@ cmake-build-*/
 
 # CMake generated files
 CMakeFiles/
+ 
+# Archivos generados por Dev-C++
+Makefile.win
+*.layout
+ 
+# Carpetas de editores y compilación
+.vscode/
+.vs/
+build/
+bin/
+obj/
+
