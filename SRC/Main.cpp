@@ -263,7 +263,7 @@ void mostrarHistorialEst(const vector<Estudiante>& e, const vector<Problema>& p,
     int _ndice = buscarEstudiante(e, codUniv);
     cout<<"Historial de env_os del estudiante "<<e[_ndice].nombre<<".\n";
     cout<<"C_digo de env_o. "<<setw(12)<<"Fecha."<<" "<<setw(20)<<"C_digo de problema."<<" "<<setw(21)<<"Veredicto."<<"\n";
-    for(auto Verificable: v) if(Verificable.codUniv == codUniv) cout<<setw(17)<<Verificable.idEnvio<<" "<<setw(12)<<(((int)(to_string(Verificable.dia).size()) == 1) ? ("0" + to_string(Verificable.dia)) : to_string(Verificable.dia)) + "/" + (((int)(to_string(Verificable.dia).size()) == 1) ? ("0" + to_string(Verificable.mes)) : to_string(Verificable.mes)) + "/" + to_string(Verificable.anio)<<" "<<setw(20)<<Verificable.codigoProblema<<" "<<setw(21)<<((Verificable.veredicto == 1) ? "Aceptado" : ((Verificable.veredicto == 2) ? "Respuesta incorrecta" : "Error de compilaci_n"))<<"\n";
+    for(auto Verificable: v) if(Verificable.codUniv == codUniv) cout<<setw(17)<<Verificable.idEnvio<<" "<<setw(12)<<(((int)(to_string(Verificable.dia).size()) == 1) ? ("0" + to_string(Verificable.dia)) : to_string(Verificable.dia)) + "/" + (((int)(to_string(Verificable.mes).size()) == 1) ? ("0" + to_string(Verificable.mes)) : to_string(Verificable.mes)) + "/" + to_string(Verificable.anio)<<" "<<setw(20)<<Verificable.codigoProblema<<" "<<setw(21)<<((Verificable.veredicto == 1) ? "Aceptado" : ((Verificable.veredicto == 2) ? "Respuesta incorrecta" : "Error de compilaci_n"))<<"\n";
 }
 void mostrarRanking(const vector<Estudiante>& eOrd, const vector<int>& pts, const vector<int>& totEnv){
     cout<<"Tabla de posiciones.\n";
