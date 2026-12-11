@@ -26,6 +26,7 @@ struct Envio{
     int anio;
     int veredicto;
 };
+const int Longitud_m_xima_de_l_nea = 2048;
 //======== INGRESAR ========
 int leerEntero(const char* mensaje, int min, int max){
 
@@ -132,55 +133,148 @@ void construirRanking(const vector<Estudiante>& e, const vector<Problema>& p, co
     ordenarRanking(eOrd, pts, totEnv); //Ordenar los vectores.
 }
 void calcularEstadisticasNivel(const vector<Problema>& p, const vector<Envio>& v, int envNiv[3], int acNiv[3]){
-    
+    envNiv[0] = envNiv[1] = envNiv[2] = acNiv[0] = acNiv[1] = acNiv[2] = 0;
+    map<int, int> Niveles;
+    forn(i, p.size()) Niveles[p[i].codigo] = p[i].nivel - 1; //Ver el nivel de cada código.
+    set< pair<int, int> > Usados; //Evita contar envíos correctos a un mismo problema de un mismo usuario más de una vez.
+    for(auto Env_o_actual: v){
+        if(Niveles.find(Env_o_actual.codigoProblema) == Niveles.end()) continue; //El código no es válido.
+        envNiv[Niveles[Env_o_actual.codigoProblema]]++;
+        if(Env_o_actual.veredicto != 1) continue;
+        acNiv[Niveles[Env_o_actual.codigoProblema]] += (1 - Usados.count(make_pair(Env_o_actual.codigoProblema, Env_o_actual.codUniv)));
+        Usados.insert(make_pair(Env_o_actual.codigoProblema, Env_o_actual.codUniv));
+    }
 }
 //======== ARCHIVO ========
 void cargarBinarios(vector<Problema>& p, vector<Estudiante>& e, vector<Envio>& v){
-
+    p.clear();
+    e.clear();
+    v.clear();
+    ifstream Entrada("problemas.dat", ios::binary);
+    Problema Nuevo0;
+    while(Entrada.read((char*)&Nuevo0, sizeof(Problema))) p.pb(Nuevo0);
+    Entrada.close();
+    Entrada.open("estudiantes.dat", ios::binary);
+    Estudiante Nuevo1;
+    while(Entrada.read((char*)&Nuevo1, sizeof(Estudiante))) e.pb(Nuevo1);
+    Entrada.close();
+    Entrada.open("envios.dat", ios::binary);
+    Envio Nuevo2;
+    while(Entrada.read((char*)&Nuevo2, sizeof(Envio))) v.pb(Nuevo2);
+    Entrada.close();
 }
 void guardarBinarios(const vector<Problema>& p, const vector<Estudiante>& e, const vector<Envio>& v){
-
+    ofstream Salida("problemas.dat", ios::binary | ios::trunc);
+    for(auto& Escribible: p) Salida.write((char*)&Escribible, sizeof(Problema));
+    Salida.close();
+    Salida.open("estudiantes.dat", ios::binary | ios::trunc);
+    for(auto& Escribible: e) Salida.write((char*)&Escribible, sizeof(Estudiante));
+    Salida.close();
+    Salida.open("envios.dat", ios::binary | ios::trunc);
+    for(auto& Escribible: e) Salida.write((char*)&Escribible, sizeof(Envio));
+    Salida.close();
 }
 void exportarBoletinTxt(const vector<Estudiante>& eOrd, const vector<int>& pts, const vector<int>& totEnv, const int envNiv[3], const int acNiv[3]){
-    
+    ofstream Salida("tabla_posiciones.txt", ios::trunc);
+    Salida<<"Tabla de posiciones.\n";
+    Salida<<"Puesto. "<<setw(40)<<"Nombre."<<" "<<setw(8)<<"Puntaje."<<" "<<setw(8)<<"Env_os."<<"\n";
+    forn(i, eOrd.size()) Salida<<setw(7)<<i + 1<<" "<<setw(40)<<eOrd[i].nombre<<" "<<setw(8)<<pts[i]<<" "<<setw(8)<<totEnv[i]<<"\n";
+    Salida<<"\nEnv_os.\n";
+    Salida<<"Básico: "<<envNiv[0]<<".\n";
+    Salida<<"Intermedio: "<<envNiv[1]<<".\n";
+    Salida<<"Avanzado: "<<envNiv[2]<<".\n\n";
+    Salida<<"Env_os aceptados.\n";
+    Salida<<"Básico: "<<acNiv[0]<<".\n";
+    Salida<<"Intermedio: "<<acNiv[1]<<".\n";
+    Salida<<"Avanzado: "<<acNiv[2]<<".\n";
+    Salida.close();
 }
 bool compilarCodigo(const char* archivoCpp){
-
+    string Compilar = "g++ ";
+    Compilar += archivoCpp;
+    Compilar += " -o Ejecutable.exe";
+    return system(Compilar.c_str()) == 0;
 }
 void ejecutarPrograma(const char* archivoIn, const char* archivoTemp){
-
+    string Ejecutar = "./Ejecutable.exe < ";
+    Ejecutar += archivoIn;
+    Ejecutar += " > ";
+    Ejecutar += archivoTemp;
+    system(Ejecutar.c_str());
 }
 //======== DECIDIR ========
 bool existeArchivo(const char* ruta){
-
+    ifstream Prueba(ruta);
+    return !Prueba.fail();
 }
 bool esFechaValida(int dia, int mes, int anio){
-
+    if(dia <= 0 or mes <= 0 or anio <= 0) return false;
+    if(mes == 2){
+        if(dia <= 28) return true;
+        if(dia > 29) return false;
+        return (anio % 400 == 0) or (anio % 4 == 0 and anio % 100 != 0);
+    }
+    if(dia <= 30) return true;
+    if(dia > 31) return false;
+    return mes == 1 or mes == 3 or mes == 5 or mes == 7 or mes == 8 or mes == 10 or mes == 12;
 }
 bool tieneEnviosProblema(const vector<Envio>& v, int codProb){
-
+    for(auto Buscando: v) if(Buscando.codigoProblema == codProb) return true;
+    return false;
 }
 bool compararSalidas(const char* fGen, const char* fEsp, int& lineaFallo){
-
+    vector<ifstream> Entrada(2);
+    Entrada[0].open(fGen);
+    Entrada[1].open(fEsp);
+    char Generar[Longitud_m_xima_de_l_nea], Esperado[Longitud_m_xima_de_l_nea];
+    for(lineaFallo = 0; Entrada[0].getline(Generar, Longitud_m_xima_de_l_nea); lineaFallo++){
+        Entrada[1].getline(Esperado, Longitud_m_xima_de_l_nea);
+        vector<stringstream> Conversor(2);
+        while(Conversor[0]<<Generar);
+        while(Conversor[1]<<Esperado);
+        vector<string> Comparables(2);
+        while(Conversor[0]>>Comparables[0]){
+            if(!(Conversor[1]>>Comparables[1])) return false;
+            if(Comparables[0] != Comparables[1]) return false;
+        }
+    }
+    return true;
 }
 //======== MOSTRAR ========
 void mostrarProblemas(const vector<Problema>& p){
-
+    cout<<"C_digo. "<<setw(35)<<"T_tulo."<<" "<<setw(11)<<"Dificultad."<<" "<<setw(8)<<"Puntaje.";
+    for(auto Mostrable: p) cout<<setw(7)<<Mostrable.codigo<<" "<<setw(35)<<Mostrable.titulo<<" "<<setw(11)<<((Mostrable.nivel == 1) ? "B_sico" : ((Mostrable.nivel == 2) ? "Intermedio" : "Avanzado"))<<" "<<setw(8)<<Mostrable.puntos<<"\n";
 }
 void mostrarDetalleProblema(const Problema& prob){
-
+    cout<<"C_digo del problema: "<<prob.codigo<<"\n";
+    cout<<"T_tulo del problema: "<<prob.titulo<<"\n";
+    cout<<"Tema del problema: "<<prob.tema<<"\n";
+    cout<<"Nivel del problema: "<<prob.nivel<<"\n";
+    cout<<"Puntos del problema: "<<prob.puntos<<"\n";
+    cout<<"Archivo de entrada asociado al problema: "<<prob.archivoIn<<"\n";
+    cout<<"Archivo de salida asociado al problema: "<<prob.archivoOut<<"\n";
 }
 void mostrarEstudiantes(const vector<Estudiante>& e){
-
+    cout<<"C_digo. Nombre.";
+    for(auto Mostrable: e) cout<<setw(7)<<Mostrable.codUniv<<" "<<Mostrable.nombre<<"\n";
 }
 void mostrarHistorialEst(const vector<Estudiante>& e, const vector<Problema>& p, const vector<Envio>& v){
 
 }
 void mostrarRanking(const vector<Estudiante>& eOrd, const vector<int>& pts, const vector<int>& totEnv){
-
+    cout<<"Tabla de posiciones.\n";
+    cout<<"Puesto. "<<setw(40)<<"Nombre."<<" "<<setw(8)<<"Puntaje."<<" "<<setw(8)<<"Env_os."<<"\n";
+    forn(i, eOrd.size()) cout<<setw(7)<<i + 1<<" "<<setw(40)<<eOrd[i].nombre<<" "<<setw(8)<<pts[i]<<" "<<setw(8)<<totEnv[i]<<"\n";
 }
 void mostrarEstadisticasNivel(const int envNiv[3], const int acNiv[3]){
-
+    cout<<"Env_os.\n";
+    cout<<"Básico: "<<envNiv[0]<<".\n";
+    cout<<"Intermedio: "<<envNiv[1]<<".\n";
+    cout<<"Avanzado: "<<envNiv[2]<<".\n\n";
+    cout<<"Env_os aceptados.\n";
+    cout<<"Básico: "<<acNiv[0]<<".\n";
+    cout<<"Intermedio: "<<acNiv[1]<<".\n";
+    cout<<"Avanzado: "<<acNiv[2]<<".\n";
 }
 //======== CONTROL ========
 void ejecutarMenu(vector<Problema>& p, vector<Estudiante>& e, vector<Envio>& v){
