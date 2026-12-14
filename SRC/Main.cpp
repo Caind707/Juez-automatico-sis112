@@ -307,7 +307,7 @@ void guardarBinarios(const vector<Problema>& p, const vector<Estudiante>& e, con
     for(auto& Escribible: e) Salida.write((char*)&Escribible, sizeof(Estudiante));
     Salida.close();
     Salida.open("envios.dat", ios::binary | ios::trunc);
-    for(auto& Escribible: e) Salida.write((char*)&Escribible, sizeof(Envio));
+    for(auto& Escribible: v) Salida.write((char*)&Escribible, sizeof(Envio));
     Salida.close();
 }
 void exportarBoletinTxt(const vector<Estudiante>& eOrd, const vector<int>& pts, const vector<int>& totEnv, const int envNiv[3], const int acNiv[3]){
