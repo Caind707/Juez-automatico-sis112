@@ -552,63 +552,42 @@ void evaluarEnvio(const vector<Problema>& p, const vector<Estudiante>& e, vector
     Envio nuevo;
     int posP, posE;
     int lineaFallo;
-
     cout << "Ingrese codigo universitario: ";
     cin >> nuevo.codUniv;
-
     posE = buscarEstudiante(e, nuevo.codUniv);
-
-    if(posE == -1)
-    {
+    if(posE == -1){
         cout << "Estudiante no encontrado." << endl;
         return;
     }
-
     cout << "Ingrese codigo del problema: ";
     cin >> nuevo.codigoProblema;
-
     posP = buscarProblema(p, nuevo.codigoProblema);
-
-    if(posP == -1)
-    {
+    if(posP == -1){
         cout << "Problema no encontrado." << endl;
         return;
     }
-
     cout << "Ingrese archivo cpp: ";
     cin >> ws;
     cin.getline(nuevo.archivoCpp, 40);
-
-    if(!existeArchivo(nuevo.archivoCpp))
-    {
+    if(!existeArchivo(nuevo.archivoCpp)){
         cout << "El archivo no existe." << endl;
         return;
     }
-
     nuevo.idEnvio = generarIdEnvio(v);
     leerFecha(nuevo.dia, nuevo.mes, nuevo.anio);
-
-    if(!compilarCodigo(nuevo.archivoCpp))
-    {
+    if(!compilarCodigo(nuevo.archivoCpp)){
         nuevo.veredicto = 3;
-    }
-    else
-    {
+    }else{
         ejecutarPrograma(p[posP].archivoIn, "salida_temp.txt");
 
-        if(compararSalidas("salida_temp.txt", p[posP].archivoOut, lineaFallo))
-        {
+        if(compararSalidas("salida_temp.txt", p[posP].archivoOut, lineaFallo)){
             nuevo.veredicto = 1;
-        }
-        else
-        {
+        }else{
             nuevo.veredicto = 2;
             cout << "Respuesta incorrecta. Linea: " << lineaFallo << endl;
         }
     }
-
     registrarEnvio(v, nuevo);
-
     cout << "ID del envio: " << nuevo.idEnvio << endl;
     cout << "Veredicto: " << nuevo.veredicto << endl;
 }
