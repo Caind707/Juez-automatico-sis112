@@ -1,5 +1,6 @@
 #include "bits/stdc++.h"
 #define forn(i, n) for(int i = 0; i < int(n); i++)
+#define forb(i, x) for(int i = int(x.size())-1; i>=0; i--)
 #define all(v) (v).begin(), (v).end()
 #define pb push_back
 using namespace std;
@@ -29,51 +30,186 @@ struct Envio{
 const int Longitud_m_xima_de_l_nea = 2048;
 //======== INGRESAR ========
 int leerEntero(const char* mensaje, int min, int max){
+    int n;
+    bool valido;
 
+    do{
+        cout << mensaje;
+        cin >> n;
+        if(cin.fail()){
+            cin.clear();
+            cin.ignore(1000, '\n');
+            valido = false;
+            cout << "Debe ingresar un numero entero." <<endl;
+        }
+        else{
+            if(n < min or n > max){
+                valido = false;
+                cout << "Valor fuera de rango." << endl;
+            }
+        }
+    }while(!valido);
+    return n;
 }
 void leerFecha(int& dia, int& mes, int& anio){
-
+    do{
+        cout << "Ingrese dia: ";
+        cin >> dia;
+        cout << "Ingrese mes: ";
+        cin >> mes;
+        cout << "Ingrese anio: ";
+        cin >> anio;
+        if(!esFechaValida(dia,mes,anio)){
+            cout << "Fecha invalida. Intente de nuevo.";
+        }
+    }while(!esFechaValida(dia,mes,anio));
 }
 Problema leerDatosProblema(const vector<Problema>& p){
+    Problema nuevo;
+    int pos;
+    do{
+        cout << "Ingrese codigo: ";
+        cin >> nuevo.codigo;
+        pos = buscarProblema(p, nuevo.codigo);
+        if(pos != -1){
+            cout << "El codigo ya existe. Intente nuevamente" << endl;
+        }
+    }while(pos != -1);
+    cout << "Ingrese titulo: ";
+    cin >> ws;
+    cin.getline(nuevo.titulo, 35);
+    cout << "Ingrese tema: ";
+    cin.getline(nuevo.tema, 20);
+    nuevo.nivel = leerEntero("Ingrese nivel (1-3): ",1 ,3);
+    cout << "Ingrese puntos: ";
+    cin >> nuevo.puntos;
+    bool arcValido;
 
+    do{
+        cout << "Ingrese archivo de entrada: ";
+        cin >> ws;
+        cin.getline(nuevo.archivoIn, 25);
+        cout << "Ingrese archivo de salida: ";
+        cin.getline(nuevo.archivoOut, 25);
+
+        ifstream ent(nuevo.archivoIn);
+        ifstream sal(nuevo.archivoOut);
+        arcValido = ent.is_open() and sal.is_open(); 
+        ent.close();
+        sal.close();
+        if(!arcValido){
+            cout << "No se pudo encontrar uno o ambos archivos. Intente nuevamente." << endl;}
+    }while(!arcValido);
+    return nuevo;
 }
 Estudiante leerDatosEstudiante(const vector<Estudiante>& e){
-
+    Estudiante nuevo;
+    int pos;
+    do
+    {
+        cout << "Ingrese codigo universitario: ";
+        cin >> nuevo.codUniv;
+        pos = buscarEstudiante(e, nuevo.codUniv);
+        if (pos != -1){
+            cout << "El codigo ya existe. Intente nuevamente." << endl;}
+    }while (pos != -1);
+    cout << "Ingrese nombre: ";
+    cin >> ws;
+    cin.getline(nuevo.nombre, 35);
+    return nuevo;
 }
-bool leerModificacionProblema(const vector<Problema>& p, int& idx, int& nuevoNiv, int& nuevosPts){
 
+bool leerModificacionProblema(const vector<Problema>& p, int& idx, int& nuevoNiv, int& nuevosPts){
+    int cod;
+    cout << "Ingrese codigo del problema a modificar: ";
+    cin >> cod;
+    idx = buscarProblema(p,cod);
+    if(idx == -1){
+        cout << "No existe un problema con ese codigo." << endl;
+        return false;
+    }
+    nuevoNiv = leerEntero("Ingrese nuevo nivel: ", 1, 3);
+    cout << "Ingrese nuevo puntaje: ";
+    cin >> nuevosPts;
+    return true;
 }
 int confirmarBajaProblema(const vector<Problema>& p, const vector<Envio>& v){
-
+    int cod;
+    int idx;
+    char resp;
+    cout << "Ingrese codigo del problema a eliminar: ";
+    cin >> cod;
+    idx = buscarProblema(p, cod);
+    if(idx == -1){
+        cout << "No existe un problema con ese codigo." << endl;
+        return -1;
+    }
+    if(tieneEnviosProblema(v, cod)){
+        cout << "No se puede eliminar: el problema tiene envios registrados" << endl;
+        return -1;
+    }
+    cout << "Esta seguro de eliminar el problema? (s/n): ";
+    cin >> resp;
+    if(resp == 's' or resp == 'S'){
+        return idx;
+    }
+    return -1;
 }
 int confirmarBajaEstudiante(const vector<Estudiante>& e){
+    int cod;
+    int idx;
+    char resp;
+    cout << "Ingrese codigo universitario del estudiante a eliminar: ";
+    cin >> cod;
+    idx = buscarEstudiante(e, cod);
+    if(idx == -1){
+        cout << "No existe un estudiante con ese codigo." << endl;
+        return -1;
+    }
+    cout << "Esta seguro de eliminar al estudiante? (s/n): ";
+    cin >> resp;
 
+    if(resp == 's' or resp == 'S'){
+        return idx;
+    }
+    return -1;
 }
 //======== ACTUALIZAR ========
 void insertarProblema(vector<Problema>& p, const Problema& nuevo){
-
+    p.pb(nuevo);
 }
 void actualizarProblema(vector<Problema>& p, int idx, int nuevoNiv, int nuevosPts){
-
+    p[idx].nivel = nuevoNiv;
+    p[idx].puntos = nuevosPts;
 }
 void borrarProblema(vector<Problema>& p, int idx){
-
+    p.erase(p.begin()+idx);
 }
 void insertarEstudiante(vector<Estudiante>& e, const Estudiante& nuevo){
-
+    e.pb(nuevo);
 }
 void borrarEstudiante(vector<Estudiante>& e, vector<Envio>& v, int idx){
-
+    int cod = e[idx].codUniv;
+    forb(i, v){
+        if(v[i].codUniv == cod){
+            v.erase(v.begin() + i);
+        }
+    }
+    e.erase(e.begin()+idx);
 }
 int generarIdEnvio(const vector<Envio>& v){
-
+    if(v.empty()){
+        return 1;
+    }
+    return v[v.size()-1].idEnvio + 1;
 }
 void registrarEnvio(vector<Envio>& v, const Envio& nuevo){
-
+    v.pb(nuevo);
 }
 //======== CALCULAR ========
 int buscarProblema(const vector<Problema>& p, int cod){
-
+    forn(i, p.size()){if(p[i].codigo == cod)return i;}
+    return -1;
 }
 int buscarEstudiante(const vector<Estudiante>& e, int codUniv){
     forn(i, e.size()) if(e[i].codUniv == codUniv) return i; //Busca hasta encontrar el código que coincide.
@@ -282,12 +418,207 @@ void mostrarEstadisticasNivel(const int envNiv[3], const int acNiv[3]){
 }
 //======== CONTROL ========
 void ejecutarMenu(vector<Problema>& p, vector<Estudiante>& e, vector<Envio>& v){
+    int opc;
 
+    do{
+        cout << "===== SISTEMA JUEZ =====" << endl;
+        cout << "1. Registrar ejercicio" << endl;
+        cout << "2. Listar ejercicios" << endl;
+        cout << "3. Buscar ejercicio" << endl;
+        cout << "4. Modificar ejercicio" << endl;
+        cout << "5. Eliminar ejercicio" << endl;
+        cout << "6. Registrar participante" << endl;
+        cout << "7. Listar participantes" << endl;
+        cout << "8. Dar de baja participante" << endl;
+        cout << "9. Evaluar codigo fuente" << endl;
+        cout << "10. Consultar historial" << endl;
+        cout << "11. Ranking de participantes" << endl;
+        cout << "12. Efectividad por nivel" << endl;
+        cout << "13. Exportar boletin" << endl;
+        cout << "0. Salir y guardar" << endl;
+        opc = leerEntero("Seleccione una opcion: ", 0, 13);
+        switch(opc){
+            case 1:
+            {
+                Problema nuevo = leerDatosProblema(p);
+                insertarProblema(p, nuevo);
+                cout << "Problema registrado." << endl;
+                break;
+            }
+            case 2:
+                mostrarProblemas(p);
+                break;
+            case 3:
+            {
+                int cod = leerEntero("Ingrese codigo: ", 1, INT_MAX);
+                int idx = buscarProblema(p, cod);
+                if(idx == -1)
+                    cout << "Problema no encontrado." << endl;
+                else
+                    mostrarDetalleProblema(p[idx]);
+                break;
+            }
+            case 4:
+            {
+                int idx, nivel, puntos;
+                if(leerModificacionProblema(p, idx, nivel, puntos))
+                {
+                    actualizarProblema(p, idx, nivel, puntos);
+                    cout << "Problema actualizado." << endl;
+                }
+                break;
+            }
+
+            case 5:
+            {
+                int idx = confirmarBajaProblema(p, v);
+                if(idx != -1)
+                {
+                    borrarProblema(p, idx);
+                    cout << "Problema eliminado." << endl;
+                }
+                break;
+            }
+            case 6:
+            {
+                Estudiante nuevo = leerDatosEstudiante(e);
+                insertarEstudiante(e, nuevo);
+                cout << "Participante registrado." << endl;
+                break;
+            }
+            case 7:
+                mostrarEstudiantes(e);
+                break;
+            case 8:
+            {
+                int idx = confirmarBajaEstudiante(e);
+                if(idx != -1)
+                {
+                    borrarEstudiante(e, v, idx);
+                    cout << "Participante eliminado." << endl;
+                }
+                break;
+            }
+            case 9:
+                evaluarEnvio(p, e, v);
+                break;
+            case 10:
+            {
+                int cod = leerEntero("Ingrese codigo universitario: ", 1, INT_MAX);
+                int idx = buscarEstudiante(e, cod);
+                if(idx == -1)
+                    cout << "Estudiante no encontrado." << endl;
+                else
+                    mostrarHistorialEst(e, p, v, cod);
+                break;
+            }
+            case 11:
+            {
+                vector<Estudiante> eOrd;
+                vector<int> pts, totEnv;
+                construirRanking(e, p, v, eOrd, pts, totEnv);
+                mostrarRanking(eOrd, pts, totEnv);
+                break;
+            }
+            case 12:
+            {
+                int envNiv[3], acNiv[3];
+                calcularEstadisticasNivel(p, v, envNiv, acNiv);
+                mostrarEstadisticasNivel(envNiv, acNiv);
+                break;
+            }
+
+            case 13:
+            {
+                vector<Estudiante> eOrd;
+                vector<int> pts, totEnv;
+                int envNiv[3], acNiv[3];
+                construirRanking(e, p, v, eOrd, pts, totEnv);
+                calcularEstadisticasNivel(p, v, envNiv, acNiv);
+                exportarBoletinTxt(eOrd, pts, totEnv, envNiv, acNiv);
+                cout << "Boletin exportado." << endl;
+                break;
+            }
+            case 0:
+                guardarBinarios(p, e, v);
+                cout << "Datos guardados correctamente." << endl;
+                cout << "Saliendo del sistema..." << endl;
+                break;
+        }
+
+    } while(opc != 0);
 }
 void evaluarEnvio(const vector<Problema>& p, const vector<Estudiante>& e, vector<Envio>& v){
+    Envio nuevo;
+    int posP, posE;
+    int lineaFallo;
 
+    cout << "Ingrese codigo universitario: ";
+    cin >> nuevo.codUniv;
+
+    posE = buscarEstudiante(e, nuevo.codUniv);
+
+    if(posE == -1)
+    {
+        cout << "Estudiante no encontrado." << endl;
+        return;
+    }
+
+    cout << "Ingrese codigo del problema: ";
+    cin >> nuevo.codigoProblema;
+
+    posP = buscarProblema(p, nuevo.codigoProblema);
+
+    if(posP == -1)
+    {
+        cout << "Problema no encontrado." << endl;
+        return;
+    }
+
+    cout << "Ingrese archivo cpp: ";
+    cin >> ws;
+    cin.getline(nuevo.archivoCpp, 40);
+
+    if(!existeArchivo(nuevo.archivoCpp))
+    {
+        cout << "El archivo no existe." << endl;
+        return;
+    }
+
+    nuevo.idEnvio = generarIdEnvio(v);
+    leerFecha(nuevo.dia, nuevo.mes, nuevo.anio);
+
+    if(!compilarCodigo(nuevo.archivoCpp))
+    {
+        nuevo.veredicto = 3;
+    }
+    else
+    {
+        ejecutarPrograma(p[posP].archivoIn, "salida_temp.txt");
+
+        if(compararSalidas("salida_temp.txt", p[posP].archivoOut, lineaFallo))
+        {
+            nuevo.veredicto = 1;
+        }
+        else
+        {
+            nuevo.veredicto = 2;
+            cout << "Respuesta incorrecta. Linea: " << lineaFallo << endl;
+        }
+    }
+
+    registrarEnvio(v, nuevo);
+
+    cout << "ID del envio: " << nuevo.idEnvio << endl;
+    cout << "Veredicto: " << nuevo.veredicto << endl;
 }
 int main(){
+    vector<Problema> p;
+    vector<Estudiante> e;
+    vector<Envio> v;
+
+    cargarBinarios(p, e, v);
+    ejecutarMenu(p, e, v);
 
     return 0;
 }

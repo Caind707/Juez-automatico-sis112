@@ -7,17 +7,17 @@ struct Problema{
     char archivoIn[25];
     char archivoOut[25];
 };
-
 struct Estudiante{
     int codUniv;
     char nombre[35];
 };
-
-struct Estudiante{
+struct Envio{
     int idEnvio;
     int codUniv;
     int codigoProblema;
     char archivoCpp[40];
-    char fecha[12];
+    int dia;
+    int mes;
+    int anio;
     int veredicto;
 };
