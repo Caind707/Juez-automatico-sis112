@@ -419,7 +419,9 @@ void ejecutarPrograma(const char* archivoIn, const char* archivoTemp){
 //======== DECIDIR ========
 bool existeArchivo(const char* ruta){
     ifstream Prueba(ruta);
-    return !Prueba.fail();
+    if(!Prueba.is_open()) return false;
+    Prueba.close();
+    return true;
 }
 bool esFechaValida(int dia, int mes, int anio){
     if(dia <= 0 or mes <= 0 or anio <= 0) return false;
