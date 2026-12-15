@@ -62,7 +62,7 @@ void ejecutarPrograma(const char* archivoIn, const char* archivoTemp);
 bool existeArchivo(const char* ruta);
 bool esFechaValida(int dia, int mes, int anio);
 bool tieneEnviosProblema(const vector<Envio>& v, int codProb);
-bool compararSalidas(const char* fGen, const char* fEsp, int& lineaFallo);
+bool compararSalidas(const char* fGen, const char* fEsp, int& valorFallo);
 //======== MOSTRAR ========
 void mostrarProblemas(const vector<Problema>& p);
 void mostrarDetalleProblema(const Problema& prob);
@@ -439,7 +439,7 @@ bool tieneEnviosProblema(const vector<Envio>& v, int codProb){
     for(auto Buscando: v) if(Buscando.codigoProblema == codProb) return true;
     return false;
 }
-bool compararSalidas(const char* fGen, const char* fEsp, int& lineaFallo){
+bool compararSalidas(const char* fGen, const char* fEsp, int& valorFallo){
     ifstream Esperado(fEsp);
     ifstream Generado(fGen);
     vector<string> Valores_esperados, Valores_generados;
@@ -449,34 +449,15 @@ bool compararSalidas(const char* fGen, const char* fEsp, int& lineaFallo){
     Esperado.close();
     Generado.close();
     if(int(Valores_esperados.size()) != int(Valores_generados.size())){
-        lineaFallo = int(Valores_generados.size());
+        valorFallo = int(Valores_generados.size());
         return false;
     }
-    for(lineaFallo = 0; lineaFallo < int(Valores_esperados.size()); lineaFallo++){
-        if(Valores_esperados[lineaFallo] != Valores_generados[lineaFallo]){
-            cerr<<"Falló. "<<Valores_esperados[lineaFallo]<<" "<<Valores_generados[lineaFallo]<<"\n";
+    for(valorFallo = 0; valorFallo < int(Valores_esperados.size()); valorFallo++){
+        if(Valores_esperados[valorFallo] != Valores_generados[valorFallo]){
+            cerr<<"Falló. "<<Valores_esperados[valorFallo]<<" "<<Valores_generados[valorFallo]<<"\n";
             return false;
         }
     }
-    /*vector<ifstream> Entrada(2);
-    Entrada[0].open(fEsp);
-    Entrada[1].open(fGen);
-    char Generar[Longitud_m_xima_de_l_nea], Esperado[Longitud_m_xima_de_l_nea];
-    for(lineaFallo = 1; Entrada[0].getline(Esperado, Longitud_m_xima_de_l_nea); lineaFallo++){
-        Entrada[1].getline(Generar, Longitud_m_xima_de_l_nea);
-        //cerr<<Generar<<" "<<Esperado<<"\n";
-        
-        //if(strcmp(Generar, Esperado) != 0) return false;
-        //Se usa stringstream para ignorar espacios extra.
-        vector<stringstream> Conversor(2);
-        while(Conversor[0]<<Generar);
-        while(Conversor[1]<<Esperado);
-        vector<string> Comparables(2);
-        while(Conversor[0]>>Comparables[0]){
-            if(!(Conversor[1]>>Comparables[1])) return false;
-            if(Comparables[0] != Comparables[1]) return false;
-        }
-    }*/
     return true;
 }
 //======== MOSTRAR ========
@@ -661,7 +642,7 @@ void ejecutarMenu(vector<Problema>& p, vector<Estudiante>& e, vector<Envio>& v){
 void evaluarEnvio(const vector<Problema>& p, const vector<Estudiante>& e, vector<Envio>& v){
     Envio nuevo;
     int posP, posE;
-    int lineaFallo;
+    int valorFallo;
     cout << "Ingrese codigo universitario: ";
     cin >> nuevo.codUniv;
     posE = buscarEstudiante(e, nuevo.codUniv);
@@ -691,11 +672,11 @@ void evaluarEnvio(const vector<Problema>& p, const vector<Estudiante>& e, vector
         cout<<"Se está evaluando el código. Si el juez tarda mucho, es posible que haya enviado el código incorrecto o su código sea muy lento.\n";
         ejecutarPrograma(p[posP].archivoIn, "salida_temp.txt");
 
-        if(compararSalidas("salida_temp.txt", p[posP].archivoOut, lineaFallo)){
+        if(compararSalidas("salida_temp.txt", p[posP].archivoOut, valorFallo)){
             nuevo.veredicto = 1;
         }else{
             nuevo.veredicto = 2;
-            cout << "Respuesta incorrecta. Valor: " << lineaFallo << endl;
+            cout << "Respuesta incorrecta. Valor: " << valorFallo << endl;
         }
     }
     registrarEnvio(v, nuevo);
