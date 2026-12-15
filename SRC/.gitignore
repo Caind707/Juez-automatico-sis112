@@ -1,5 +1,6 @@
 # Ejecutables y archivos objeto de C++
 *.exe
+*.elf
 *.out
 *.o
 *.obj
