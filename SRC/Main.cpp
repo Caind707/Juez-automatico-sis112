@@ -5,6 +5,7 @@
 #define pb push_back
 using namespace std;
 const int Longitud_de_archivo = 255;
+const int Longitud_m_xima_de_l_nea = 4096;
 struct Problema{
     int codigo;
     char titulo[35];
@@ -28,7 +29,6 @@ struct Envio{
     int anio;
     int veredicto;
 };
-const int Longitud_m_xima_de_l_nea = 4096;
 //======== INGRESAR ========
 int leerEntero(const char* mensaje, int min, int max);
 void leerFecha(int& dia, int& mes, int& anio);

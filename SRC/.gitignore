@@ -1,1 +1,17 @@
+# Ejecutables y archivos objeto de C++
 *.exe
+*.out
+*.o
+*.obj
+ 
+# Archivos generados por Dev-C++
+Makefile.win
+*.layout
+ 
+# Carpetas de editores y compilación
+.vscode/
+.vs/
+build/
+bin/
+obj/
+CMakeFiles/
