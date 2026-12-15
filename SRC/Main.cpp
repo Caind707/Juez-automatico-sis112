@@ -449,12 +449,12 @@ bool compararSalidas(const char* fGen, const char* fEsp, int& valorFallo){
     Esperado.close();
     Generado.close();
     if(int(Valores_esperados.size()) != int(Valores_generados.size())){
-        valorFallo = int(Valores_generados.size());
+        valorFallo = min(int(Valores_generados.size()), int(Valores_esperados.size()));
         return false;
     }
     for(valorFallo = 0; valorFallo < int(Valores_esperados.size()); valorFallo++){
         if(Valores_esperados[valorFallo] != Valores_generados[valorFallo]){
-            cerr<<"Falló. "<<Valores_esperados[valorFallo]<<" "<<Valores_generados[valorFallo]<<"\n";
+            //cerr<<"Falló. "<<Valores_esperados[valorFallo]<<" "<<Valores_generados[valorFallo]<<"\n";
             return false;
         }
     }
