@@ -31,24 +31,24 @@ juez-automatico-sis112/
 ├── .gitignore                <-- Reglas para omitir ejecutables binarios (.exe, .o)
 ├── src/
 |   ├── estructuras.h <-- struct Problema, Estudiante, Envio 
-|   ├── archivo.h / .cpp <-- [1. archivo] 
-|   ├── control.h / .cpp <-- [2. control] 
-|   ├── ingresar.h / .cpp <-- [3. ingresar] 
-|   ├── calcular.h / .cpp <-- [4. calcular] 
-|   ├── ejecutar.h / .cpp <-- [5. ejecutar] 
-|   ├── decidir.h / .cpp <-- [6. decidir] 
-|   ├── mostrar.h / .cpp <-- [7. mostrar] 
+|   ├── envios.dat
+|   ├── problemas.dat
+|   ├── estudiantes.dat 
 |   └── main.cpp <-- punto de entrada (main) 
-|   
-├── tests/
-│   ├── in_101.txt            <-- Caso de entrada: Multiplicación de Matrices
-│   ├── out_101.txt           <-- Salida esperada: Multiplicación de Matrices
-│   ├── in_102.txt            <-- Caso de entrada: Verificación de Primalidad
-│   ├── out_102.txt           <-- Salida esperada: Verificación de Primalidad
-│   ├── in_103.txt            <-- Caso de entrada: Sombra Poligonal 3D
-│   └── out_103.txt           <-- Salida esperada: Sombra Poligonal 3D
-└── docs/
-    └── Perfil_Proyecto_SIS_112.pdf  <-- Perfil oficial aprobado del proyecto
+|   ├──casos/
+│     ├── Multiplicaci_n_de_Matrices.pdf
+│     ├── Pol_gono.pdf
+│     ├── Primalidad.pdf
+│     ├── Soluci_n_101.cpp
+│     ├── Soluci_n_102.cpp
+│     ├── Soluci_n_103.cpp
+│     ├── in_101.txt            <-- Caso de entrada: Multiplicación de Matrices
+│     ├── out_101.txt           <-- Salida esperada: Multiplicación de Matrices
+│     ├── in_102.txt            <-- Caso de entrada: Verificación de Primalidad
+│     ├── out_102.txt           <-- Salida esperada: Verificación de Primalidad
+│     ├── in_103.txt            <-- Caso de entrada: Sombra Poligonal 3D
+│     └── out_103.txt           <-- Salida esperada: Sombra Poligonal 3D
+└── .gitignore
 ```
 ---
 ## Menú de Opciones del Sistema (14 Funciones)
@@ -69,10 +69,9 @@ juez-automatico-sis112/
 ---
 ## Compilación y Ejecución Modular
 Para ejecutar el proyecto localmente con MinGW / `g++`:
-Al contar con una estructura dividida en 7 módulos de responsabilidad (`archivo`, `control`, `ingresar`, `calcular`, `ejecutar`, `decidir`, `mostrar`), la compilación requiere vincular todos los archivos fuentes (`.cpp`) de la carpeta `src/`.
 
 ```bash
 # 1. Compilación Abre la consola en la raíz del proyecto y ejecuta:
-powershell g++ -std=c++11 src/\*.cpp -o juez\_local.exe
+powershell g++ main.cpp -o main.exe && ./main.exe
 
 
