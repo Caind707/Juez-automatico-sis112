@@ -38,7 +38,7 @@ void leerFecha(int& dia, int& mes, int& anio);
 Problema leerDatosProblema(const vector<Problema>& p);
 Estudiante leerDatosEstudiante(const vector<Estudiante>& e);
 bool leerModificacionProblema(const vector<Problema>& p, int& idx, int& nuevoNiv, int& nuevosPts);
-int confirmarBajaProblema(const vector<Problema>& p, const vector<Envio>& v);
+int confirmarBajaProblema(const vector<Problema>& p);
 int confirmarBajaEstudiante(const vector<Estudiante>& e);
 //======== ACTUALIZAR ========
 void insertarProblema(vector<Problema>& p, const Problema& nuevo);
@@ -244,7 +244,7 @@ bool leerModificacionProblema(const vector<Problema>& p, int& idx, int& nuevoNiv
     }
     return true;
 }
-int confirmarBajaProblema(const vector<Problema>& p/*, const vector<Envio>& v*/){
+int confirmarBajaProblema(const vector<Problema>& p){
     int cod;
     int idx;
     char resp;
@@ -629,7 +629,7 @@ void ejecutarMenu(vector<Problema>& p, vector<Estudiante>& e, vector<Envio>& v){
 
             case 5:
             {
-                int idx = confirmarBajaProblema(p, v);
+                int idx = confirmarBajaProblema(p);
                 if(idx != -1)
                 {
                     desactivarProblema(p, idx);
