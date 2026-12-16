@@ -535,6 +535,7 @@ bool existeArchivo(const char* ruta){
 }
 bool esFechaValida(int dia, int mes, int anio){
     if(dia <= 0 or mes <= 0 or anio <= 0) return false;
+    if(anio >= 10000) return false;
     if(mes > 12) return false;
     if(mes == 2){
         if(dia <= 28) return true;
@@ -596,7 +597,19 @@ void mostrarHistorialEst(const vector<Estudiante>& e, const vector<Problema>& p,
     }
     cout<<"Historial de env_os del estudiante "<<e[_ndice].nombre<<".\n";
     cout<<"C_digo de env_o. "<<setw(12)<<"Fecha."<<" "<<setw(19)<<"C_digo de problema."<<" "<<setw(20)<<"Veredicto."<<"\n";
-    for(auto Verificable: v) if(Verificable.codUniv == codUniv and Verificable.Activo) cout<<setw(16)<<Verificable.idEnvio<<" "<<setw(12)<<(((int)(to_string(Verificable.dia).size()) == 1) ? ("0" + to_string(Verificable.dia)) : to_string(Verificable.dia)) + "/" + (((int)(to_string(Verificable.mes).size()) == 1) ? ("0" + to_string(Verificable.mes)) : to_string(Verificable.mes)) + "/" + to_string(Verificable.anio)<<" "<<setw(19)<<Verificable.codigoProblema<<" "<<setw(20)<<((Verificable.veredicto == 1) ? "Aceptado" : ((Verificable.veredicto == 2) ? "Respuesta incorrecta" : "Error de compilaci_n"))<<"\n";
+    for(auto Verificable: v){
+        if(Verificable.codUniv == codUniv and Verificable.Activo){
+            string Fecha_actual = string('0', 2 - int(to_string(Verificable.dia).size())) + to_string(Verificable.dia) + "/" + string('0', 2 - int(to_string(Verificable.mes).size())) + to_string(Verificable.mes) + "/" + string('0', 4 - int(to_string(Verificable.anio).size())) + to_string(Verificable.anio);
+            Fecha_actual.erase(remove_if(all(Fecha_actual), [](const char& a){
+                return (int(a) < int('0') or int(a) > int('9')) and a != '/';
+            }), Fecha_actual.end());
+            while(int(Fecha_actual.size()) < 12){
+                Fecha_actual = " " + Fecha_actual;
+                //cerr<<int(Fecha_actual.size())<<Fecha_actual<<".\n";
+            }
+            cout<<setw(16)<<Verificable.idEnvio<<" "<<Fecha_actual<<" "<<setw(19)<<Verificable.codigoProblema<<" "<<setw(20)<<((Verificable.veredicto == 1) ? "Aceptado" : ((Verificable.veredicto == 2) ? "Respuesta incorrecta" : "Error de compilaci_n"))<<"\n";
+        }
+    }
 }
 void mostrarRanking(const vector<Estudiante>& eOrd, const vector<int>& pts, const vector<int>& totEnv){
     cout<<"Tabla de posiciones.\n";
