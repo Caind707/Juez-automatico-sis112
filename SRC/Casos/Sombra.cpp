@@ -178,6 +178,6 @@ int main(){
     if(_rea.d == 1LL) cout<<abs(_rea.n)<<"\n";
     else cout<<abs(_rea.n)<<" "<<abs(_rea.d)<<"\n";
     auto Final_t = chrono::high_resolution_clock::now();
-    cerr<<chrono::duration_cast<chrono::milliseconds>(Final_t - Inicio_t).count()<<"\n";
+    //cerr<<chrono::duration_cast<chrono::milliseconds>(Final_t - Inicio_t).count()<<"\n";
     return 0;
 }
