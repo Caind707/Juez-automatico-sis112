@@ -264,7 +264,7 @@ int confirmarBajaProblema(const vector<Problema>& p){
     cin >> resp;
     if(resp == 's' or resp == 'S'){
         return idx;
-    }
+    } else cout<<"No se desactiv_ el problema.\n";
     return -1;
 }
 int confirmarBajaEstudiante(const vector<Estudiante>& e){
@@ -284,7 +284,7 @@ int confirmarBajaEstudiante(const vector<Estudiante>& e){
 
     if(resp == 's' or resp == 'S'){
         return idx;
-    }
+    } else cout<<"No se desactiv_ al estudiante.\n";
     return -1;
 }
 
@@ -402,11 +402,12 @@ int calcularPuntajeEst(const vector<Problema>& p, const vector<Envio>& v, int co
             }
         }
         if(resuelto){
+            totalEnv = 1;
             puntajeTotal += prob.puntos;
             Usados.insert(prob.codigo);
         }
     }
-    forn(i, v.size()) totalEnv += (v[i].codUniv == codUniv) ? 1 : 0;
+    forn(i, v.size()) totalEnv += (v[i].codUniv == codUniv and v[i].veredicto != 1) ? 1 : 0;
     return puntajeTotal;
 }
 void ordenarRanking(vector<Estudiante>& eOrdenados, vector<int>& puntajes, vector<int>& totalEnvios){
@@ -695,8 +696,6 @@ void ejecutarMenu(vector<Problema>& p, vector<Estudiante>& e, vector<Envio>& v){
                 {
                     desactivarProblema(p, idx);
                     cout << "Problema desactivado." << endl;
-                } else {
-                    cout<<"No se desactiv_ el problema.\n";
                 }
                 break;
             }
@@ -724,8 +723,6 @@ void ejecutarMenu(vector<Problema>& p, vector<Estudiante>& e, vector<Envio>& v){
                 {
                     desactivarEstudiante(e, v, idx);
                     cout << "Participante desactivado." << endl;
-                } else {
-                    cout<<"No se desactivó al participante.\n";
                 }
                 break;
             }
@@ -816,7 +813,7 @@ void evaluarEnvio(const vector<Problema>& p, const vector<Estudiante>& e, vector
         cout << "Problema no encontrado." << endl;
         return;
     }
-    cout<<"Problema "<<p[posP].titulo<<".\n";
+    cout<<"Problema: "<<p[posP].titulo<<".\n";
     cout << "Ingrese archivo cpp: ";
     cin >> ws;
     cin.getline(nuevo.archivoCpp, Longitud_de_archivo);
@@ -838,8 +835,13 @@ void evaluarEnvio(const vector<Problema>& p, const vector<Estudiante>& e, vector
             nuevo.veredicto = 2;
             cout << "Respuesta incorrecta. Valor: " << valorFallo << endl;
         }
+        system("echo _ > salida_temp.txt");
     }
     registrarEnvio(v, nuevo);
     cout << "ID del envio: " << nuevo.idEnvio << endl;
-    cout << "Veredicto: " << nuevo.veredicto << endl;
+    string Veredicto;
+    if(nuevo.veredicto == 1) Veredicto = "Aceptado.";
+    else if(nuevo.veredicto == 2) Veredicto = "Respuesta incorrecta.";
+    else Veredicto = "Error de compilaci_n.";
+    cout << "Veredicto: " << Veredicto << endl;
 }
