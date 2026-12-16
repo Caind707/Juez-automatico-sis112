@@ -46,6 +46,7 @@ void actualizarProblema(vector<Problema>& p, int idx, int nuevoNiv, int nuevosPt
 void desactivarProblema(vector<Problema>& p, int idx);
 void insertarEstudiante(vector<Estudiante>& e, const Estudiante& nuevo);
 void desactivarEstudiante(vector<Estudiante>& e, vector<Envio>& v, int idx);
+void Reactivar_estudiante(vector<Estudiante>& e, vector<Envio>& v, int ID);
 template<typename T>
 int generarId(const vector<T>& v);
 void registrarEnvio(vector<Envio>& v, const Envio& nuevo);
@@ -74,6 +75,7 @@ void mostrarEstudiantes(const vector<Estudiante>& e);
 void mostrarHistorialEst(const vector<Estudiante>& e, const vector<Problema>& p, const vector<Envio>& v, int codUniv);
 void mostrarRanking(const vector<Estudiante>& eOrd, const vector<int>& pts, const vector<int>& totEnv);
 void mostrarEstadisticasNivel(const int envNiv[3], const int acNiv[3]);
+void mostrarEstudiantesInactivos(const vector<Estudiante>& e);
 //======== CONTROL ========
 void ejecutarMenu(vector<Problema>& p, vector<Estudiante>& e, vector<Envio>& v);
 void evaluarEnvio(const vector<Problema>& p, const vector<Estudiante>& e, vector<Envio>& v);
@@ -242,39 +244,6 @@ bool leerModificacionProblema(const vector<Problema>& p, int& idx, int& nuevoNiv
     }
     return true;
 }
-    
-    
-    
-    //no modificado
-/*    int cod;
-    cout << "Ingrese codigo del problema a modificar: ";
-    cin >> cod;
-    idx = buscarProblema(p,cod);
-    if(idx == -1){
-        cout << "No existe un problema con ese codigo." << endl;
-        return false;
-    }
-
-    //AQUÍ.
-    nuevoNiv = leerEntero("Ingrese nuevo nivel: ", 1, 3);
-    cout << "Ingrese nuevo puntaje: ";
-    cin >> nuevosPts;
-    cin.ignore();
-    bool Mal = true;
-    while(Mal){
-        cout<<"Ingrese la nueva ruta de la entrada: ";
-        cin.getline(Ruta_entrada, Longitud_de_archivo);
-        cout<<"Ingrese la nueva ruta de la salida: ";
-        cin.getline(Ruta_salida, Longitud_de_archivo);
-        ifstream Comprobar(Ruta_entrada);
-        ifstream Comprobar0(Ruta_salida);
-        if(!Comprobar.is_open() or !Comprobar0.is_open()) cout<<"Alguno de los archivos no existe.\n";
-        else Mal = false;
-        Comprobar.close();
-        Comprobar0.close();
-    }
-    return true;
-}*/
 int confirmarBajaProblema(const vector<Problema>& p/*, const vector<Envio>& v*/){
     int cod;
     int idx;
@@ -355,6 +324,25 @@ void registrarEnvio(vector<Envio>& v, Envio& nuevo){
 int buscarProblema(const vector<Problema>& p, int cod){
     forn(i, p.size()){if(p[i].codigo == cod and p[i].Activo)return i;}
     return -1;
+}
+void Reactivar_estudiante(vector<Estudiante>& e, vector<Envio>& v, int ID){
+    forn(i, e.size()){
+        if(e[i].codUniv == ID){
+            if(e[i].Activo){
+                cout<<"El estudiante est_ activo.\n";
+                return;
+            }
+            e[i].Activo = true;
+            forn(j, v.size()){
+                if(v[j].codUniv == ID){
+                    v[j].Activo = true;
+                }
+            }
+            cout<<"Se reactivó al estudiante y a sus env_os.\n";
+            return;
+        }
+    }
+    cout<<"No se encontr_ al estudiante.";
 }
 int buscarEstudiante(const vector<Estudiante>& e, int codUniv){
     forn(i, e.size()) if(e[i].codUniv == codUniv and e[i].Activo) return i; //Busca hasta encontrar el código que coincide.
@@ -572,6 +560,10 @@ void mostrarEstadisticasNivel(const int envNiv[3], const int acNiv[3]){
     cout<<"Intermedio: "<<acNiv[1]<<".\n";
     cout<<"Avanzado: "<<acNiv[2]<<".\n";
 }
+void mostrarEstudiantesInactivos(const vector<Estudiante>& e){
+    cout<<"C_digo. Nombre.\n";
+    for(auto Mostrable: e) if(!Mostrable.Activo) cout<<setw(7)<<Mostrable.codUniv<<" "<<Mostrable.nombre<<"\n";
+}
 //======== CONTROL ========
 void ejecutarMenu(vector<Problema>& p, vector<Estudiante>& e, vector<Envio>& v){
     int opc;
@@ -705,6 +697,13 @@ void ejecutarMenu(vector<Problema>& p, vector<Estudiante>& e, vector<Envio>& v){
                 cout << "Boletin exportado." << endl;
                 break;
             }
+
+            case 16:
+                Reactivar_estudiante(e, v, leerEntero("D_ el c_digo del estudiante a reactivar.\n", 0, INT_MAX));
+            break;
+            case 17:
+                mostrarEstudiantesInactivos(e);
+            break;
             case 0:
                 guardarBinarios(p, e, v);
                 cout << "Datos guardados correctamente." << endl;
