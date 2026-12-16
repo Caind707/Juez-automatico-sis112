@@ -1,12 +1,12 @@
 Tabla de posiciones.
 Puesto.                                  Nombre. Puntaje. Env_os.
-      1                                   Samuel       12       2
-      2                                   Carlos        5       2
+      1                                   Carlos       13       2
+      2                                   Samuel       12       2
       3                                   Daniel        4       1
 
 Env_os.
 Básico: 3.
-Intermedio: 2.
+Intermedio: 3.
 Avanzado: 4.
 
 Env_os aceptados.
