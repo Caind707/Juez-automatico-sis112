@@ -166,6 +166,89 @@ bool leerModificacionProblema(const vector<Problema>& p, int& idx, int& nuevoNiv
     int cod;
     cout << "Ingrese codigo del problema a modificar: ";
     cin >> cod;
+    idx = buscarProblema(p, cod);
+    if(idx == -1){
+        cout << "No existe un problema con ese codigo." << endl;
+        return false;
+    }
+
+    nuevoNiv = p[idx].nivel;
+    nuevosPts = p[idx].puntos;
+    strcpy(Ruta_entrada, p[idx].archivoIn);
+    strcpy(Ruta_salida, p[idx].archivoOut);
+
+    cout << "\n--- Datos actuales de: " << p[idx].titulo << " ---" << endl;
+    cout << "1. Nivel: " << p[idx].nivel << endl;
+    cout << "2. Puntaje: " << p[idx].puntos << endl;
+    cout << "3. Archivo de entrada: " << p[idx].archivoIn << endl;
+    cout << "4. Archivo de salida: " << p[idx].archivoOut << endl;
+    cout << "5. Modificar todo" << endl;
+    cout << "0. Cancelar" << endl;
+    int opcMod = leerEntero("Que parte desea modificar?: ", 0, 5);
+
+switch(opcMod){
+        case 0:
+            return false;
+        case 1:
+            nuevoNiv = leerEntero("Ingrese nuevo nivel (1-3): ", 1, 3);
+            break;
+        case 2:
+            cout << "Ingrese nuevo puntaje: ";
+            cin >> nuevosPts;
+            break;
+        case 3:
+        {
+            cin >> ws;
+            bool Mal = true;
+            while(Mal){
+                cout << "Ingrese la nueva ruta de la entrada (ej. Casos/in1.txt): ";
+                cin.getline(Ruta_entrada, Longitud_de_archivo);
+                if(!existeArchivo(Ruta_entrada)) cout << "El archivo de entrada no existe.\n";
+                else Mal = false;
+            }
+            break;
+        }
+        case 4:
+        {
+            cin >> ws;
+            bool Mal = true;
+            while(Mal){
+                cout << "Ingrese la nueva ruta de la salida (ej. Casos/out1.txt): ";
+                cin.getline(Ruta_salida, Longitud_de_archivo);
+                if(!existeArchivo(Ruta_salida)) cout << "El archivo de salida no existe.\n";
+                else Mal = false;
+            }
+            break;
+        }
+        case 5:
+        {
+            nuevoNiv = leerEntero("Ingrese nuevo nivel (1-3): ", 1, 3);
+            cout << "Ingrese nuevo puntaje: ";
+            cin >> nuevosPts;
+            cin >> ws;
+            bool Mal = true;
+            while(Mal){
+                cout << "Ingrese la nueva ruta de la entrada (ej. Casos/in1.txt): ";
+                cin.getline(Ruta_entrada, Longitud_de_archivo);
+                cout << "Ingrese la nueva ruta de la salida (ej. Casos/out1.txt): ";
+                cin.getline(Ruta_salida, Longitud_de_archivo);
+                if(!existeArchivo(Ruta_entrada) or !existeArchivo(Ruta_salida))
+                    cout << "Alguno de los archivos no existe.\n";
+                else
+                    mal = false;
+            }
+            break;
+        }
+    }
+    return true;
+}
+    
+    
+    
+    //no modificado
+    int cod;
+    cout << "Ingrese codigo del problema a modificar: ";
+    cin >> cod;
     idx = buscarProblema(p,cod);
     if(idx == -1){
         cout << "No existe un problema con ese codigo." << endl;
@@ -536,7 +619,7 @@ void ejecutarMenu(vector<Problema>& p, vector<Estudiante>& e, vector<Envio>& v){
             }
             case 4:
             {
-                //AQUÍ.
+                mostrarProblemas(p);
                 int idx, nivel, puntos;
                 char Nueva_entrada[Longitud_de_archivo];
                 char Nueva_salida[Longitud_de_archivo];
