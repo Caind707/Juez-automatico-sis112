@@ -1,14 +1,15 @@
 Tabla de posiciones.
-Puesto.                                  Nombre. Puntaje.  Env_os.
-      1                                  Gabriel     2444       17
-      2                                        2        0        5
+Puesto.                                  Nombre. Puntaje. Env_os.
+      1                                   Samuel       12       2
+      2                                   Carlos        5       3
+      3                                   Daniel        0       0
 
 Env_os.
-Básico: 0.
-Intermedio: 11.
-Avanzado: 11.
+Básico: 2.
+Intermedio: 1.
+Avanzado: 2.
 
 Env_os aceptados.
-Básico: 0.
+Básico: 1.
 Intermedio: 1.
-Avanzado: 1.
+Avanzado: 2.
