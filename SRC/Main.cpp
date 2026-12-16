@@ -37,22 +37,25 @@ int leerEntero(const char* mensaje, int min, int max);
 void leerFecha(int& dia, int& mes, int& anio);
 Problema leerDatosProblema(const vector<Problema>& p);
 Estudiante leerDatosEstudiante(const vector<Estudiante>& e);
-bool leerModificacionProblema(const vector<Problema>& p, int& idx, int& nuevoNiv, int& nuevosPts);
+bool leerModificacionProblema(const vector<Problema>& p, int& idx, int& nuevoNiv, int& nuevosPts, char* Ruta_entrada, char* Ruta_salida);
 int confirmarBajaProblema(const vector<Problema>& p);
 int confirmarBajaEstudiante(const vector<Estudiante>& e);
+int confirmarReactivacionProblema(const vector<Problema>& p);
 //======== ACTUALIZAR ========
 void insertarProblema(vector<Problema>& p, const Problema& nuevo);
-void actualizarProblema(vector<Problema>& p, int idx, int nuevoNiv, int nuevosPts);
+void actualizarProblema(vector<Problema>& p, int idx, int nuevoNiv, int nuevosPts, char* Nueva_entrada, char* Nueva_salida);
 void desactivarProblema(vector<Problema>& p, int idx);
 void insertarEstudiante(vector<Estudiante>& e, const Estudiante& nuevo);
 void desactivarEstudiante(vector<Estudiante>& e, vector<Envio>& v, int idx);
 void Reactivar_estudiante(vector<Estudiante>& e, vector<Envio>& v, int ID);
+void reactivarProblema(vector<Problema>& p, int idx);
 template<typename T>
 int generarId(const vector<T>& v);
 void registrarEnvio(vector<Envio>& v, const Envio& nuevo);
 //======== CALCULAR ========
 int buscarProblema(const vector<Problema>& p, int cod);
 int buscarEstudiante(const vector<Estudiante>& e, int codUniv);
+int buscarProblemaInactivo(const vector<Problema>& p, int cod);
 int calcularPuntajeEst(const vector<Problema>& p, const vector<Envio>& v, int codUniv, int& totalEnv);
 void ordenarRanking(vector<Estudiante>& eOrdenados, vector<int>& puntajes, vector<int>& totalEnvios);
 void construirRanking(const vector<Estudiante>& e, const vector<Problema>& p, const vector<Envio>& v, vector<Estudiante>& eOrd, vector<int>& pts, vector<int>& totEnv);
@@ -76,6 +79,7 @@ void mostrarHistorialEst(const vector<Estudiante>& e, const vector<Problema>& p,
 void mostrarRanking(const vector<Estudiante>& eOrd, const vector<int>& pts, const vector<int>& totEnv);
 void mostrarEstadisticasNivel(const int envNiv[3], const int acNiv[3]);
 void mostrarEstudiantesInactivos(const vector<Estudiante>& e);
+void mostrarProblemasInactivos(const vector<Problema>& p);
 //======== CONTROL ========
 void ejecutarMenu(vector<Problema>& p, vector<Estudiante>& e, vector<Envio>& v);
 void evaluarEnvio(const vector<Problema>& p, const vector<Estudiante>& e, vector<Envio>& v);
@@ -285,6 +289,26 @@ int confirmarBajaEstudiante(const vector<Estudiante>& e){
     }
     return -1;
 }
+
+int confirmarReactivacionProblema(const vector<Problema>& p){
+    int cod;
+    int idx;
+    char resp;
+    cout << "Ingrese codigo del problema a reactivar: ";
+    cin >> cod;
+    idx = buscarProblemaInactivo(p, cod);
+    if(idx == -1){
+        cout << "No existe un problema desactivado con ese codigo." << endl;
+        return -1;
+    }
+    cout << "¿Esta seguro de reactivar el problema? (S/N): ";
+    cin >> resp;
+    if(resp == 's' or resp == 'S'){
+        return idx;
+    }
+    return -1;
+}
+
 //======== ACTUALIZAR ========
 void insertarProblema(vector<Problema>& p, Problema& nuevo){
     nuevo.Activo = true;
@@ -312,6 +336,10 @@ void desactivarEstudiante(vector<Estudiante>& e, vector<Envio>& v, int idx){
     }
     e[idx].Activo = false;
 }
+void reactivarProblema(vector<Problema>& p, int idx){
+    p[idx].Activo = true;
+}
+
 template<typename T>
 int generarId(const vector<T>& v){
     return int(v.size());
@@ -320,6 +348,8 @@ void registrarEnvio(vector<Envio>& v, Envio& nuevo){
     nuevo.Activo = true;
     v.pb(nuevo);
 }
+
+
 //======== CALCULAR ========
 int buscarProblema(const vector<Problema>& p, int cod){
     forn(i, p.size()){if(p[i].codigo == cod and p[i].Activo)return i;}
@@ -347,6 +377,12 @@ void Reactivar_estudiante(vector<Estudiante>& e, vector<Envio>& v, int ID){
 int buscarEstudiante(const vector<Estudiante>& e, int codUniv){
     forn(i, e.size()) if(e[i].codUniv == codUniv and e[i].Activo) return i; //Busca hasta encontrar el código que coincide.
     return -1; //Retorna -1 si no lo encuentra.
+}
+int buscarProblemaInactivo(const vector<Problema>& p, int cod){
+    forn(i, p.size()){
+        if(p[i].codigo == cod and !p[i].Activo) return i;
+    }
+    return -1;
 }
 int calcularPuntajeEst(const vector<Problema>& p, const vector<Envio>& v, int codUniv, int& totalEnv){
     int puntajeTotal = totalEnv = 0;
@@ -564,6 +600,14 @@ void mostrarEstudiantesInactivos(const vector<Estudiante>& e){
     cout<<"C_digo. Nombre.\n";
     for(auto Mostrable: e) if(!Mostrable.Activo) cout<<setw(7)<<Mostrable.codUniv<<" "<<Mostrable.nombre<<"\n";
 }
+void mostrarProblemasInactivos(const vector<Problema>& p){
+    cout << "C_digo. " << setw(35) << "T_tulo." << " " << setw(11) << "Dificultad." << " " << setw(8) << "Puntaje." << endl;
+    for(auto Mostrable: p){
+        if(!Mostrable.Activo){
+            cout << setw(7) << Mostrable.codigo << " " << setw(35) << Mostrable.titulo << " " << setw(11) << ((Mostrable.nivel == 1) ? "B_sico" : ((Mostrable.nivel == 2) ? "Intermedio" : "Avanzado")) << " " << setw(8) << Mostrable.puntos << endl;
+        }
+    }
+}
 //======== CONTROL ========
 void ejecutarMenu(vector<Problema>& p, vector<Estudiante>& e, vector<Envio>& v){
     int opc;
@@ -697,7 +741,20 @@ void ejecutarMenu(vector<Problema>& p, vector<Estudiante>& e, vector<Envio>& v){
                 cout << "Boletin exportado." << endl;
                 break;
             }
-
+            case 14:
+            {
+                mostrarProblemasInactivos(p);
+                int idx = confirmarReactivacionProblema(p);
+                if(idx != -1)
+                {
+                    reactivarProblema(p, idx);
+                    cout << "Problema reactivado." << endl;
+                }
+                break;
+            }
+            case 15:
+                mostrarProblemasInactivos(p);
+                break;
             case 16:
                 Reactivar_estudiante(e, v, leerEntero("D_ el c_digo del estudiante a reactivar.\n", 0, INT_MAX));
             break;
