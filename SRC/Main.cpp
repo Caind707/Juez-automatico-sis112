@@ -186,7 +186,7 @@ bool leerModificacionProblema(const vector<Problema>& p, int& idx, int& nuevoNiv
     cout << "0. Cancelar" << endl;
     int opcMod = leerEntero("Que parte desea modificar?: ", 0, 5);
 
-switch(opcMod){
+    switch(opcMod){
         case 0:
             return false;
         case 1:
@@ -235,7 +235,7 @@ switch(opcMod){
                 if(!existeArchivo(Ruta_entrada) or !existeArchivo(Ruta_salida))
                     cout << "Alguno de los archivos no existe.\n";
                 else
-                    mal = false;
+                    Mal = false;
             }
             break;
         }
@@ -246,7 +246,7 @@ switch(opcMod){
     
     
     //no modificado
-    int cod;
+/*    int cod;
     cout << "Ingrese codigo del problema a modificar: ";
     cin >> cod;
     idx = buscarProblema(p,cod);
@@ -274,7 +274,7 @@ switch(opcMod){
         Comprobar0.close();
     }
     return true;
-}
+}*/
 int confirmarBajaProblema(const vector<Problema>& p/*, const vector<Envio>& v*/){
     int cod;
     int idx;
